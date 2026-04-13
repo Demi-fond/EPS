@@ -645,6 +645,7 @@
       <div>
         <h1>EPS Demi-fond – Suivi VMA</h1>
         <p>Liste des élèves, temps cibles selon la VMA et observation de la régularité tous les 50 m.</p>
+        <p style="font-size:0.8rem; color:var(--muted); margin-top:4px;">Créé par <strong>Julien Lefèvre</strong> — Académie d'Amiens</p>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <div class="pill" id="savePill" style="background:#dcfce7;color:#166534;">💾 Données sauvegardées</div>
@@ -653,11 +654,11 @@
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" data-tab="liste">Onglet liste</button>
+      <button class="tab-btn active" data-tab="liste">Onglet élève</button>
       <button class="tab-btn" data-tab="observateur">Onglet observateur</button>
       <button class="tab-btn" data-tab="historique">Historique</button>
-      <button class="tab-btn" data-tab="seances">Séances proposées</button>
       <button class="tab-btn" data-tab="export">📄 Exportation</button>
+      <button class="tab-btn" data-tab="apropos">À propos</button>
     </div>
 
     <section id="tab-liste" class="tab-panel active">
@@ -757,8 +758,11 @@
                 <label for="observerMode">Référence</label>
                 <select id="observerMode">
                   <option value="70">70% VMA</option>
+                  <option value="75">75% VMA</option>
                   <option value="80">80% VMA</option>
+                  <option value="85">85% VMA</option>
                   <option value="90">90% VMA</option>
+                  <option value="95">95% VMA</option>
                   <option value="100">100% VMA</option>
                 </select>
               </div>
@@ -850,41 +854,6 @@
       </div>
     </section>
 
-    <section id="tab-seances" class="tab-panel fill-height">
-      <div class="card column-scroll" style="height:100%;">
-        <h2>Séances proposées</h2>
-
-        <div class="card">
-          <h3>VMA courte</h3>
-          <p><strong>Contenu :</strong> 6 à 12 x 200 m</p>
-          <p><strong>Intensité :</strong> 100% VMA</p>
-          <p><strong>Récupération :</strong> 1 minute</p>
-        </div>
-
-        <div class="card">
-          <h3>VMA moyenne</h3>
-          <p><strong>Contenu :</strong> 3 x (200 m – 400 m – 200 m)</p>
-          <p><strong>Intensité :</strong> 100% VMA</p>
-          <p><strong>Récupération :</strong> 1 min après 200 m / 1 min 30 après 400 m</p>
-        </div>
-
-        <div class="card">
-          <h3>VMA longue</h3>
-          <p><strong>Contenu :</strong> 4 x 600 m</p>
-          <p><strong>Intensité :</strong> 90% VMA</p>
-          <p><strong>Récupération :</strong> 1 min 50</p>
-        </div>
-
-        <div class="card">
-          <h3>Endurance active</h3>
-          <p><strong>Contenu :</strong> 2 à 4 x 1000 m</p>
-          <p><strong>Intensité :</strong> 70 à 80% VMA</p>
-          <p><strong>Récupération :</strong> 1 min 30</p>
-        </div>
-
-      </div>
-    </section>
-
     <!-- ===== ONGLET EXPORTATION ===== -->
     <section id="tab-export" class="tab-panel fill-height">
       <div class="export-layout fill-height">
@@ -967,6 +936,50 @@
             <p><strong>Aucune donnée à exporter.</strong><br>Ajoutez des élèves et enregistrez des observations pour générer un PDF.</p>
           </div>
           <div class="preview-page" id="exportPreviewContent" style="display:none;"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===== ONGLET À PROPOS ===== -->
+    <section id="tab-apropos" class="tab-panel fill-height">
+      <div class="card column-scroll" style="height:100%; max-width:860px; margin:0 auto;">
+
+        <div style="text-align:center; padding: 10px 0 20px;">
+          <h2 style="font-size:1.4rem; margin-bottom:6px;">EPS Demi-fond – Suivi VMA &amp; Régularité</h2>
+          <p class="muted small" style="font-style:italic;">Un outil pensé par et pour les enseignants d'EPS</p>
+        </div>
+
+        <div class="card" style="background:linear-gradient(135deg,#eff6ff,#f0fdf4); border-color:#bfdbfe;">
+          <p style="margin:0; line-height:1.7;">Cette application a été conçue pour accompagner les séquences de demi-fond en EPS, en plaçant la <strong>régularité de l'allure</strong> au cœur de l'évaluation et de l'apprentissage.</p>
+        </div>
+
+        <h3 style="border-left:4px solid var(--primary); padding-left:10px; color:var(--primary-dark);">Pourquoi la régularité ?</h3>
+        <p style="line-height:1.8; margin-top:0;">En demi-fond scolaire, la performance ne se résume pas à la vitesse maximale atteinte. Ce qui distingue un coureur qui maîtrise son effort d'un coureur qui subit sa course, c'est sa capacité à <strong>maintenir une allure constante</strong> sur l'ensemble de la distance. Partir trop vite, décrocher en fin de course, ou au contraire rester en retrait sans jamais s'engager : ce sont autant de signes d'une gestion de l'effort non maîtrisée.</p>
+        <p style="line-height:1.8;">C'est précisément ce que cet outil permet d'observer et de quantifier, tous les <strong>50 mètres</strong>, en comparant le temps de passage réel de l'élève à son temps cible calculé à partir de sa VMA.</p>
+
+        <h3 style="border-left:4px solid var(--primary); padding-left:10px; color:var(--primary-dark);">Travailler les filières énergétiques grâce aux pourcentages de VMA</h3>
+        <p style="line-height:1.8; margin-top:0;">L'application permet de définir la référence de course à <strong>70%, 75%, 80%, 85%, 90%, 95% ou 100% de la VMA</strong> de chaque élève. Chaque pourcentage correspond à une filière énergétique différente et à un objectif pédagogique distinct. En choisissant le pourcentage adapté à l'objectif de séance, l'enseignant peut <strong>individualiser le travail</strong> pour chaque élève tout en ciblant précisément la filière énergétique souhaitée — une approche rigoureuse et différenciée, pleinement cohérente avec les exigences des programmes EPS.</p>
+
+        <h3 style="border-left:4px solid var(--primary); padding-left:10px; color:var(--primary-dark);">Un outil de régulation en direct</h3>
+        <p style="line-height:1.8; margin-top:0;">L'un des apports majeurs de cette application est de permettre à l'<strong>observateur — qu'il soit enseignant ou élève pair — d'intervenir en temps réel</strong> pendant la course. En connaissant à chaque plot si le coureur est dans son allure, légèrement en avance ou trop lent, l'observateur peut :</p>
+        <ul style="line-height:2; padding-left:20px;">
+          <li>Encourager le coureur à <strong>accélérer</strong> s'il est en retard sur sa cible</li>
+          <li>L'inviter à <strong>se freiner</strong> s'il part trop vite et risque de décrocher</li>
+          <li>Lui signaler qu'il est <strong>parfaitement dans son allure</strong>, renforçant ainsi sa confiance et sa concentration</li>
+        </ul>
+        <p style="line-height:1.8;">Cette régulation immédiate transforme l'observation en un véritable <strong>acte pédagogique</strong>, bien au-delà du simple relevé de données.</p>
+
+        <h3 style="border-left:4px solid var(--primary); padding-left:10px; color:var(--primary-dark);">Une démarche ancrée dans la culture de l'activité</h3>
+        <p style="line-height:1.8; margin-top:0;">En athlétisme de haut niveau, les entraîneurs utilisent des temps de passage précis pour piloter la performance de leurs athlètes. Les coureurs de fond et demi-fond d'élite apprennent dès le plus jeune âge à <strong>"sentir" leur allure</strong>, à l'ajuster selon leur état du moment et la distance restante.</p>
+        <p style="line-height:1.8;">En transposant cette logique en milieu scolaire, on ne fait pas que préparer les élèves à une performance ponctuelle : on les initie à une <strong>compétence motrice et cognitive fondamentale</strong> — la gestion de l'effort — qui fait pleinement partie de la culture du demi-fond. L'élève ne court plus "le plus vite possible" ; il apprend à <strong>courir intelligemment</strong>, à construire sa course, à se connaître en tant que coureur.</p>
+
+        <div class="card" style="background:#f8fbff; border-color:#bfdbfe; text-align:center; margin-top:10px;">
+          <p style="margin:0; font-style:italic; line-height:2; color:var(--muted);">
+            Créé par <strong style="color:var(--text);">Julien Lefèvre</strong><br>
+            Étudiant dans l'académie d'Amiens, en 2025-2026<br>
+            durant la deuxième année du <strong style="color:var(--text);">Master MEEF EPS</strong>
+          </p>
         </div>
 
       </div>
@@ -1672,7 +1685,7 @@
       doc.text('EPS Demi-fond – Suivi VMA', margin, 12);
       doc.setFontSize(9);
       doc.setFont('helvetica', 'normal');
-      doc.text('Rapport d\'observations de régularité', margin, 19);
+      doc.text('Rapport d\'observations de régularité  ·  Créé par Julien Lefèvre (Académie d\'Amiens)', margin, 19);
       doc.text(`Généré le ${now}  ·  ${students.length} élève(s)  ·  ${allObs.length} observation(s)`, pageW - margin, 19, { align: 'right' });
       y = 36;
 
@@ -1850,7 +1863,7 @@
         doc.setPage(i);
         doc.setFontSize(7.5);
         doc.setTextColor(...muted);
-        doc.text(`EPS Demi-fond – Suivi VMA`, margin, pageH - 6);
+        doc.text(`EPS Demi-fond – Suivi VMA  ·  Créé par Julien Lefèvre (Académie d'Amiens)`, margin, pageH - 6);
         doc.text(`Page ${i} / ${pageCount}`, pageW - margin, pageH - 6, { align: 'right' });
       }
 

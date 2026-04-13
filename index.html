@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EPS Demi-fond – VMA & Régularité</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    :root {
+      --bg: #eef4fb;
+      --card: #ffffff;
+      --text: #132033;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --border: #d7e2f0;
+      --shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #eaf2ff 0%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .app {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 14px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 2px 2px 0;
+    }
+
+    .header h1 {
+      margin: 0 0 4px;
+      font-size: 1.55rem;
+      line-height: 1.1;
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .pill {
+      background: #dbeafe;
+      color: var(--primary-dark);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.85);
+      padding: 12px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
+    }
+
+    .tab-panel {
+      display: none;
+      min-height: 0;
+      flex: 1;
+    }
+
+    .tab-panel.active {
+      display: block;
+      min-height: 0;
+    }
+
+    .fill-height {
+      height: 100%;
+      min-height: 0;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    h2, h3 {
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+
+    h2 { font-size: 1.08rem; }
+    h3 { font-size: 0.98rem; }
+
+    .muted { color: var(--muted); }
+    .small { font-size: 0.84rem; }
+    .mini-note { font-size: 0.82rem; color: var(--muted); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 14px;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .observer-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 1.2fr;
+      gap: 14px;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .column-scroll {
+      min-height: 0;
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .scroll-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      height: 100%;
+    }
+
+    .compact-card-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .field { margin-bottom: 10px; }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      background: white;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #e5e7eb; color: var(--text); }
+    .btn-success { background: var(--success); color: white; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-warning { background: var(--warning); color: white; }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .student-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .student-item {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border);
+      background: #fbfdff;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .student-item.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .student-item strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.95rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #075985;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .stat {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      min-height: 82px;
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+    }
+
+    .stat strong { font-size: 1.2rem; }
+
+    .highlight {
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      padding: 12px;
+      border-radius: 14px;
+      line-height: 1.4;
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100px;
+      border-radius: 18px;
+      background: #0f172a;
+      color: white;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    .checkpoint-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      max-height: 100%;
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .checkpoint-btn {
+      background: white;
+      border: 1px solid var(--border);
+      color: var(--text);
+      min-height: 52px;
+      font-size: 0.9rem;
+      padding: 10px 6px;
+    }
+
+    .checkpoint-btn.done {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-height: 100%;
+      background: white;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+    }
+
+    th, td {
+      padding: 10px 9px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: 0.88rem;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.82rem;
+      background: #f8fbff;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .status-good { color: var(--success); font-weight: 700; }
+    .status-warn { color: var(--warning); font-weight: 700; }
+    .status-bad { color: var(--danger); font-weight: 700; }
+
+    .legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot.good { background: var(--success); }
+    .dot.warn { background: var(--warning); }
+    .dot.bad { background: var(--danger); }
+
+    .empty {
+      padding: 12px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      background: #f9fafb;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* ===== EXPORT TAB ===== */
+    .export-layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 14px;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .export-option-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      background: #fbfdff;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .export-option-card:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .export-option-card input[type="checkbox"],
+    .export-option-card input[type="radio"] {
+      width: auto;
+      margin-right: 8px;
+    }
+
+    .export-option-card label {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .export-option-card p {
+      margin: 0;
+      font-size: 0.83rem;
+      color: var(--muted);
+      padding-left: 24px;
+    }
+
+    .export-preview {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      height: 100%;
+      min-height: 0;
+      overflow: auto;
+      font-size: 0.88rem;
+    }
+
+    .preview-page {
+      max-width: 680px;
+      margin: 0 auto;
+      background: white;
+    }
+
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 3px solid var(--primary);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+
+    .preview-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin: 0 0 4px;
+    }
+
+    .preview-subtitle {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .preview-meta {
+      text-align: right;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .preview-section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      border-left: 4px solid var(--primary);
+      padding-left: 10px;
+      margin: 18px 0 10px;
+    }
+
+    .preview-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      margin-bottom: 14px;
+    }
+
+    .preview-table th {
+      background: #2563eb;
+      color: white;
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 0.78rem;
+      position: static;
+    }
+
+    .preview-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 0.82rem;
+    }
+
+    .preview-table tr:nth-child(even) td {
+      background: #f8fbff;
+    }
+
+    .preview-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .preview-stat-box {
+      border: 1px solid #d7e2f0;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .preview-stat-box .label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .preview-stat-box .value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .regularity-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .reg-good { background: #dcfce7; color: #166534; }
+    .reg-warn { background: #fef3c7; color: #92400e; }
+    .reg-bad { background: #fee2e2; color: #991b1b; }
+
+    .export-btn-big {
+      width: 100%;
+      padding: 14px;
+      font-size: 1rem;
+      border-radius: 14px;
+      background: var(--primary);
+      color: white;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .export-btn-big:hover { background: var(--primary-dark); }
+
+    .export-btn-big svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .export-info-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.84rem;
+      color: #1e40af;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .no-data-export {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: var(--muted);
+      text-align: center;
+      gap: 12px;
+    }
+
+    .no-data-export svg {
+      width: 48px;
+      height: 48px;
+      opacity: 0.3;
+    }
+
+    @media (max-width: 1100px) {
+      body { overflow: auto; }
+      .app { height: auto; overflow: visible; }
+      .grid-2, .observer-layout, .stats, .grid-3, .export-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+      .tab-panel, .fill-height, .column-scroll { min-height: auto; height: auto; }
+      .checkpoint-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    @media (max-width: 760px) {
+      .app { padding: 10px; }
+      .tabs { grid-template-columns: 1fr; }
+      .checkpoint-grid { grid-template-columns: repeat(3, 1fr); }
+      .row { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .preview-stat-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div>
+        <h1>EPS Demi-fond – Suivi VMA</h1>
+        <p>Liste des élèves, temps cibles selon la VMA et observation de la régularité tous les 50 m.</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <div class="pill" id="savePill" style="background:#dcfce7;color:#166534;">💾 Données sauvegardées</div>
+        <div class="pill">Prototype HTML autonome</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="liste">Onglet liste</button>
+      <button class="tab-btn" data-tab="observateur">Onglet observateur</button>
+      <button class="tab-btn" data-tab="historique">Historique</button>
+      <button class="tab-btn" data-tab="seances">Séances proposées</button>
+      <button class="tab-btn" data-tab="export">📄 Exportation</button>
+    </div>
+
+    <section id="tab-liste" class="tab-panel active">
+      <div class="grid-2 fill-height">
+        <div class="column-scroll">
+          <div class="card">
+            <div class="compact-card-title">
+              <h2>Ajouter un élève</h2>
+              <span class="mini-note">Format tablette</span>
+            </div>
+            <div class="field">
+              <label for="studentName">Nom / prénom</label>
+              <input id="studentName" type="text" placeholder="Ex. Lina Dupont" />
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="studentClass">Classe</label>
+                <input id="studentClass" type="text" placeholder="Ex. 4e A" />
+              </div>
+              <div class="field">
+                <label for="studentVma">VMA (km/h)</label>
+                <input id="studentVma" type="number" step="0.1" placeholder="12.5" />
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn-primary" id="addStudentBtn">Ajouter</button>
+              <button class="btn-secondary" id="loadDemoBtn">Démo</button>
+              <button class="btn-danger" id="resetBtn">Réinit.</button>
+            </div>
+          </div>
+
+          <div class="card scroll-card" style="height: calc(100% - 170px); min-height: 300px;">
+            <div class="compact-card-title">
+              <h2>Élèves</h2>
+              <span class="mini-note">sélection rapide</span>
+            </div>
+            <div id="studentList" class="student-list column-scroll"></div>
+          </div>
+        </div>
+
+        <div class="column-scroll">
+          <div class="card">
+            <div class="stats">
+              <div class="stat"><span>Élèves</span><strong id="totalStudents">0</strong></div>
+              <div class="stat"><span>VMA moy.</span><strong id="avgVma">--</strong></div>
+              <div class="stat"><span>Observations</span><strong id="totalObservations">0</strong></div>
+              <div class="stat"><span>Régularité</span><strong id="avgRegularity">--</strong></div>
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-bottom:14px;">
+            <div class="card" style="margin-bottom:0;">
+              <h2>Profil</h2>
+              <div id="studentProfile" class="empty">Sélectionne un élève.</div>
+            </div>
+            <div class="card" style="margin-bottom:0; grid-column: span 2;">
+              <div class="compact-card-title">
+                <h2>Temps cibles VMA</h2>
+                <span class="mini-note">50 m → 1000 m</span>
+              </div>
+              <div class="table-wrap" style="max-height: 420px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Distance</th>
+                      <th>70%</th>
+                      <th>80%</th>
+                      <th>90%</th>
+                      <th>100%</th>
+                    </tr>
+                  </thead>
+                  <tbody id="targetsTableBody">
+                    <tr><td colspan="5"><div class="empty">Aucun élève sélectionné.</div></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-observateur" class="tab-panel">
+      <div class="observer-layout fill-height">
+        <div class="column-scroll">
+          <div class="card">
+            <div class="compact-card-title">
+              <h2>Observation</h2>
+              <span class="mini-note">appui à chaque plot</span>
+            </div>
+            <div class="field">
+              <label for="observerStudentSelect">Élève observé</label>
+              <select id="observerStudentSelect"></select>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="observerMode">Référence</label>
+                <select id="observerMode">
+                  <option value="70">70% VMA</option>
+                  <option value="80">80% VMA</option>
+                  <option value="90">90% VMA</option>
+                  <option value="100">100% VMA</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="observerTolerance">Tolérance (s)</label>
+                <input id="observerTolerance" type="number" value="2" min="0" step="0.5" />
+              </div>
+            </div>
+            <div class="timer-box" id="timerDisplay">00:00.0</div>
+            <div class="actions">
+              <button class="btn-success" id="startBtn">Démarrer</button>
+              <button class="btn-warning" id="pauseBtn">Pause</button>
+              <button class="btn-secondary" id="resumeBtn">Reprendre</button>
+              <button class="btn-danger" id="stopBtn">Arrêter</button>
+              <button class="btn-secondary" id="resetObserverBtn">Effacer</button>
+            </div>
+            <div class="legend">
+              <span><i class="dot good"></i> OK</span>
+              <span><i class="dot warn"></i> écart léger</span>
+              <span><i class="dot bad"></i> écart fort</span>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <h2>Résumé</h2>
+            <div id="observerSummary" class="highlight">Choisis un élève et démarre l'observation.</div>
+          </div>
+        </div>
+
+        <div class="column-scroll">
+          <div class="card">
+            <div class="compact-card-title">
+              <h2>Passages</h2>
+              <span class="mini-note">gros boutons tactiles</span>
+            </div>
+            <div id="checkpointGrid" class="checkpoint-grid"></div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="compact-card-title">
+              <h2>Écarts</h2>
+              <span class="mini-note">temps réel vs cible</span>
+            </div>
+            <div class="table-wrap" style="max-height: 320px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Dist.</th>
+                    <th>Réel</th>
+                    <th>Cible</th>
+                    <th>Écart</th>
+                    <th>Éval.</th>
+                  </tr>
+                </thead>
+                <tbody id="observerTableBody">
+                  <tr><td colspan="5"><div class="empty">Aucun passage enregistré.</div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-historique" class="tab-panel">
+      <div class="card fill-height scroll-card" style="margin-bottom:0;">
+        <div class="compact-card-title">
+          <h2>Historique des observations</h2>
+          <span class="mini-note">vue compacte</span>
+        </div>
+        <div class="table-wrap column-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Élève</th>
+                <th>VMA</th>
+                <th>Réf.</th>
+                <th>Pass.</th>
+                <th>Régularité</th>
+                <th>Résumé</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody">
+              <tr><td colspan="7"><div class="empty">Aucune observation enregistrée.</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-seances" class="tab-panel fill-height">
+      <div class="card column-scroll" style="height:100%;">
+        <h2>Séances proposées</h2>
+
+        <div class="card">
+          <h3>VMA courte</h3>
+          <p><strong>Contenu :</strong> 6 à 12 x 200 m</p>
+          <p><strong>Intensité :</strong> 100% VMA</p>
+          <p><strong>Récupération :</strong> 1 minute</p>
+        </div>
+
+        <div class="card">
+          <h3>VMA moyenne</h3>
+          <p><strong>Contenu :</strong> 3 x (200 m – 400 m – 200 m)</p>
+          <p><strong>Intensité :</strong> 100% VMA</p>
+          <p><strong>Récupération :</strong> 1 min après 200 m / 1 min 30 après 400 m</p>
+        </div>
+
+        <div class="card">
+          <h3>VMA longue</h3>
+          <p><strong>Contenu :</strong> 4 x 600 m</p>
+          <p><strong>Intensité :</strong> 90% VMA</p>
+          <p><strong>Récupération :</strong> 1 min 50</p>
+        </div>
+
+        <div class="card">
+          <h3>Endurance active</h3>
+          <p><strong>Contenu :</strong> 2 à 4 x 1000 m</p>
+          <p><strong>Intensité :</strong> 70 à 80% VMA</p>
+          <p><strong>Récupération :</strong> 1 min 30</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===== ONGLET EXPORTATION ===== -->
+    <section id="tab-export" class="tab-panel fill-height">
+      <div class="export-layout fill-height">
+
+        <!-- Panneau gauche : options -->
+        <div class="column-scroll">
+          <div class="card">
+            <h2>Options d'exportation</h2>
+            <div class="export-info-box">
+              Le PDF généré contient toutes les données de l'historique des observations : élèves, passages aux plots, écarts et évaluations de régularité.
+            </div>
+
+            <h3 style="margin-bottom:8px; font-size:0.9rem; color:var(--muted);">CONTENU À INCLURE</h3>
+
+            <div class="export-option-card">
+              <label><input type="checkbox" id="opt-stats" checked /> Statistiques générales</label>
+              <p>Nombre d'élèves, VMA moyenne, taux de régularité global.</p>
+            </div>
+
+            <div class="export-option-card">
+              <label><input type="checkbox" id="opt-history" checked /> Tableau de l'historique</label>
+              <p>Vue synthétique de toutes les observations (date, élève, référence, régularité…).</p>
+            </div>
+
+            <div class="export-option-card">
+              <label><input type="checkbox" id="opt-detail" checked /> Détail des passages</label>
+              <p>Pour chaque observation : tableau complet des passages aux plots avec écarts.</p>
+            </div>
+
+            <div class="export-option-card">
+              <label><input type="checkbox" id="opt-students" checked /> Liste des élèves</label>
+              <p>Profil de chaque élève avec sa VMA et son nombre d'observations.</p>
+            </div>
+
+            <h3 style="margin:12px 0 8px; font-size:0.9rem; color:var(--muted);">SAUVEGARDE DES DONNÉES</h3>
+
+            <div class="export-info-box" style="background:#f0fdf4;border-color:#bbf7d0;color:#166534;">
+              ✅ Vos données sont <strong>sauvegardées automatiquement</strong> dans ce navigateur à chaque modification. Elles persistent même après fermeture.
+            </div>
+
+            <div class="export-option-card" style="cursor:default;">
+              <div style="font-size:0.85rem;color:var(--muted);margin-bottom:8px;">Dernière sauvegarde auto :</div>
+              <div id="lastSaveTime" style="font-weight:700;font-size:0.9rem;">--</div>
+            </div>
+
+            <div class="actions" style="margin-bottom:14px;">
+              <button class="btn-success" id="exportJsonBtn" style="flex:1;">⬇ Exporter JSON</button>
+              <button class="btn-secondary" id="importJsonBtn" style="flex:1;">⬆ Importer JSON</button>
+              <input type="file" id="importJsonInput" accept=".json" style="display:none;" />
+            </div>
+            <div class="mini-note" style="margin-bottom:12px;">Exportez un fichier JSON pour sauvegarder vos données et les réimporter sur un autre appareil ou navigateur.</div>
+
+            <h3 style="margin:12px 0 8px; font-size:0.9rem; color:var(--muted);">EXPORTATION PDF</h3>
+
+            <div class="export-option-card">
+              <label><input type="radio" name="orientation" value="portrait" checked /> Portrait (A4)</label>
+              <p>Orientation verticale, idéale pour les tableaux courts.</p>
+            </div>
+
+            <div class="export-option-card">
+              <label><input type="radio" name="orientation" value="landscape" /> Paysage (A4)</label>
+              <p>Orientation horizontale, meilleure lisibilité des grandes tables.</p>
+            </div>
+
+            <button class="export-btn-big" id="exportPdfBtn">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+              </svg>
+              Télécharger le PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Panneau droit : aperçu -->
+        <div class="export-preview column-scroll" id="exportPreview">
+          <div class="no-data-export" id="exportNoData">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            <p><strong>Aucune donnée à exporter.</strong><br>Ajoutez des élèves et enregistrez des observations pour générer un PDF.</p>
+          </div>
+          <div class="preview-page" id="exportPreviewContent" style="display:none;"></div>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const students = [];
+    let selectedStudentId = null;
+    const distances = Array.from({ length: 20 }, (_, i) => (i + 1) * 50);
+
+    const studentName = document.getElementById('studentName');
+    const studentClass = document.getElementById('studentClass');
+    const studentVma = document.getElementById('studentVma');
+    const studentList = document.getElementById('studentList');
+    const studentProfile = document.getElementById('studentProfile');
+    const targetsTableBody = document.getElementById('targetsTableBody');
+    const totalStudents = document.getElementById('totalStudents');
+    const avgVma = document.getElementById('avgVma');
+    const totalObservations = document.getElementById('totalObservations');
+    const avgRegularity = document.getElementById('avgRegularity');
+
+    const observerStudentSelect = document.getElementById('observerStudentSelect');
+    const observerMode = document.getElementById('observerMode');
+    const observerTolerance = document.getElementById('observerTolerance');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const checkpointGrid = document.getElementById('checkpointGrid');
+    const observerTableBody = document.getElementById('observerTableBody');
+    const observerSummary = document.getElementById('observerSummary');
+    const historyTableBody = document.getElementById('historyTableBody');
+
+    const observerState = {
+      saved: false,
+      running: false,
+      paused: false,
+      startTs: null,
+      pauseStartedAt: null,
+      pausedDuration: 0,
+      interval: null,
+      studentId: null,
+      mode: '70',
+      checkpoints: []
+    };
+
+    document.getElementById('addStudentBtn').addEventListener('click', addStudent);
+    document.getElementById('loadDemoBtn').addEventListener('click', loadDemo);
+    document.getElementById('resetBtn').addEventListener('click', resetAll);
+    document.getElementById('startBtn').addEventListener('click', startObservation);
+    document.getElementById('pauseBtn').addEventListener('click', pauseObservation);
+    document.getElementById('resumeBtn').addEventListener('click', resumeObservation);
+    document.getElementById('stopBtn').addEventListener('click', stopObservation);
+    document.getElementById('resetObserverBtn').addEventListener('click', () => resetObserver(true));
+    observerStudentSelect.addEventListener('change', syncObserverStudent);
+    observerMode.addEventListener('change', syncObserverMode);
+    document.getElementById('exportPdfBtn').addEventListener('click', exportToPdf);
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+        if (btn.dataset.tab === 'export') renderExportPreview();
+      });
+    });
+
+    // Réactualiser l'aperçu quand les options changent
+    document.querySelectorAll('#tab-export input').forEach(inp => {
+      inp.addEventListener('change', renderExportPreview);
+    });
+
+    function addStudent() {
+      const name = studentName.value.trim();
+      const classe = studentClass.value.trim() || 'Non précisée';
+      const vma = parseFloat(studentVma.value);
+
+      if (!name) { alert('Renseigne le nom de l\'élève.'); return; }
+      if (!vma || vma <= 0) { alert('Renseigne une VMA valide.'); return; }
+
+      const student = { id: `student-${Date.now()}`, name, classe, vma, observations: [] };
+      students.push(student);
+      selectedStudentId = student.id;
+      observerState.studentId = student.id;
+
+      studentName.value = '';
+      studentClass.value = '';
+      studentVma.value = '';
+      render();
+    }
+
+    function selectStudent(id) {
+      selectedStudentId = id;
+      observerState.studentId = id;
+      render();
+    }
+    window.selectStudent = selectStudent;
+
+    function getStudentById(id) {
+      return students.find(student => student.id === id) || null;
+    }
+
+    function computeTargetTimeSeconds(distanceMeters, vmaKmh, percent) {
+      const speedMps = (vmaKmh * (percent / 100)) / 3.6;
+      return distanceMeters / speedMps;
+    }
+
+    function formatClock(seconds) {
+      if (!Number.isFinite(seconds)) return '--';
+      const min = Math.floor(seconds / 60);
+      const sec = Math.floor(seconds % 60).toString().padStart(2, '0');
+      const tenth = Math.floor((seconds - Math.floor(seconds)) * 10);
+      return `${String(min).padStart(2, '0')}:${sec}.${tenth}`;
+    }
+
+    function formatCompact(seconds) {
+      if (!Number.isFinite(seconds)) return '--';
+      const min = Math.floor(seconds / 60);
+      const sec = Math.round(seconds % 60).toString().padStart(2, '0');
+      return `${min}:${sec}`;
+    }
+
+    function currentElapsedSeconds() {
+      if (!observerState.startTs) return 0;
+      const now = observerState.paused ? observerState.pauseStartedAt : performance.now();
+      return (now - observerState.startTs - observerState.pausedDuration) / 1000;
+    }
+
+    function updateTimerDisplay() {
+      timerDisplay.textContent = formatClock(currentElapsedSeconds());
+    }
+
+    function startObservation() {
+      observerState.saved = false;
+      const student = getStudentById(observerStudentSelect.value || observerState.studentId);
+      if (!student) { alert('Choisis un élève à observer.'); return; }
+
+      resetObserver(false);
+      observerState.studentId = student.id;
+      observerState.mode = observerMode.value;
+      observerState.running = true;
+      observerState.paused = false;
+      observerState.startTs = performance.now();
+      observerState.pauseStartedAt = null;
+      observerState.pausedDuration = 0;
+      observerState.checkpoints = [];
+      observerState.interval = setInterval(updateTimerDisplay, 100);
+      renderObserver();
+    }
+
+    function pauseObservation() {
+      if (!observerState.running || observerState.paused) return;
+      observerState.paused = true;
+      observerState.pauseStartedAt = performance.now();
+      updateTimerDisplay();
+    }
+
+    function resumeObservation() {
+      if (!observerState.running || !observerState.paused) return;
+      observerState.pausedDuration += performance.now() - observerState.pauseStartedAt;
+      observerState.pauseStartedAt = null;
+      observerState.paused = false;
+    }
+
+    function stopObservation() {
+      if (!observerState.running || observerState.saved) return;
+      clearInterval(observerState.interval);
+      observerState.interval = null;
+      observerState.running = false;
+      observerState.paused = false;
+      observerState.saved = true;
+      updateTimerDisplay();
+
+      const student = getStudentById(observerState.studentId);
+      if (student && observerState.checkpoints.length) {
+        const summary = buildObservationSummary(student, observerState.checkpoints, observerState.mode);
+        const totalTime = observerState.checkpoints[observerState.checkpoints.length - 1].actual;
+        const totalDistance = observerState.checkpoints[observerState.checkpoints.length - 1].distance;
+
+        student.observations.unshift({
+          date: new Date().toLocaleString('fr-FR'),
+          mode: observerState.mode,
+          checkpoints: observerState.checkpoints.map(cp => ({ ...cp })),
+          regularity: summary.label,
+          summary: summary.text,
+          totalTime,
+          totalDistance
+        });
+      }
+      render();
+    }
+
+    function resetObserver(clearTable = true) {
+      clearInterval(observerState.interval);
+      observerState.interval = null;
+      observerState.running = false;
+      observerState.paused = false;
+      observerState.startTs = null;
+      observerState.pauseStartedAt = null;
+      observerState.pausedDuration = 0;
+      observerState.checkpoints = [];
+      timerDisplay.textContent = '00:00.0';
+      if (clearTable) renderObserver();
+    }
+
+    function captureCheckpoint(distance) {
+      if (!observerState.running || observerState.paused) return;
+      if (observerState.checkpoints.some(cp => cp.distance === distance)) return;
+
+      const student = getStudentById(observerState.studentId);
+      if (!student) return;
+
+      const actual = currentElapsedSeconds();
+      const target = computeTargetTimeSeconds(distance, student.vma, Number(observerState.mode));
+      const delta = actual - target;
+      const tolerance = parseFloat(observerTolerance.value) || 2;
+
+      let status = 'good';
+      let label = 'Dans le temps';
+
+      if (Math.abs(delta) > tolerance && Math.abs(delta) <= tolerance * 2) {
+        status = 'warn';
+        label = delta < 0 ? 'Un peu en avance' : 'Un peu en retard';
+      } else if (Math.abs(delta) > tolerance * 2) {
+        status = 'bad';
+        label = delta < 0 ? 'Trop rapide' : 'Trop lent';
+      }
+
+      observerState.checkpoints.push({ distance, actual, target, delta, status, label });
+      observerState.checkpoints.sort((a, b) => a.distance - b.distance);
+      renderObserver();
+    }
+    window.captureCheckpoint = captureCheckpoint;
+
+    function syncObserverStudent() {
+      observerState.studentId = observerStudentSelect.value;
+      selectedStudentId = observerStudentSelect.value;
+      render();
+    }
+
+    function syncObserverMode() {
+      observerState.mode = observerMode.value;
+      renderObserver();
+    }
+
+    function buildObservationSummary(student, checkpoints, mode) {
+      if (!checkpoints.length) return { label: 'Aucune donnée', text: 'Aucun passage enregistré.' };
+
+      const goodCount = checkpoints.filter(cp => cp.status === 'good').length;
+      const warnCount = checkpoints.filter(cp => cp.status === 'warn').length;
+      const badCount = checkpoints.filter(cp => cp.status === 'bad').length;
+      const avgAbsDelta = checkpoints.reduce((sum, cp) => sum + Math.abs(cp.delta), 0) / checkpoints.length;
+
+      let label = 'Très régulière';
+      if (badCount >= 3 || avgAbsDelta > 4) label = 'Irrégulière';
+      else if (warnCount >= 3 || avgAbsDelta > 2) label = 'Assez régulière';
+
+      const percentText = `${mode}% de VMA`;
+      const text = `${student.name} a été observé sur ${checkpoints.length} passage(s) avec une référence à ${percentText}. Moyenne des écarts : ${avgAbsDelta.toFixed(1)} s. ${goodCount} passage(s) dans le temps, ${warnCount} avec léger écart et ${badCount} avec écart important.`;
+      return { label, text };
+    }
+
+    function render() {
+      renderStudentList();
+      renderProfile();
+      renderTargets();
+      renderObserverSelectors();
+      renderObserver();
+      renderHistory();
+      renderStats();
+      saveToStorage();
+    }
+
+    function renderStudentList() {
+      totalStudents.textContent = students.length;
+      if (!students.length) {
+        studentList.innerHTML = '<div class="empty">Aucun élève enregistré.</div>';
+        return;
+      }
+      studentList.innerHTML = students.map(student => `
+        <button class="student-item ${student.id === selectedStudentId ? 'active' : ''}" onclick="selectStudent('${student.id}')">
+          <div>
+            <strong>${escapeHtml(student.name)}</strong>
+            <div class="muted small">${escapeHtml(student.classe)}</div>
+          </div>
+          <span class="badge">VMA ${student.vma.toFixed(1)}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderProfile() {
+      const student = getStudentById(selectedStudentId);
+      if (!student) { studentProfile.innerHTML = 'Sélectionne un élève.'; return; }
+
+      const t70 = formatCompact(computeTargetTimeSeconds(1000, student.vma, 70));
+      const t80 = formatCompact(computeTargetTimeSeconds(1000, student.vma, 80));
+      const t90 = formatCompact(computeTargetTimeSeconds(1000, student.vma, 90));
+      const t100 = formatCompact(computeTargetTimeSeconds(1000, student.vma, 100));
+      const last = student.observations[0];
+
+      studentProfile.innerHTML = `
+        <div class="grid-3">
+          <div class="highlight"><strong>${escapeHtml(student.name)}</strong><br><span class="muted">${escapeHtml(student.classe)}</span></div>
+          <div class="highlight"><strong>VMA</strong><br>${student.vma.toFixed(1)} km/h</div>
+          <div class="highlight"><strong>Dernière observation</strong><br>${last ? escapeHtml(last.regularity) : 'Aucune'}</div>
+        </div>
+        <div style="margin-top:14px" class="small muted">1000 m : <strong>${t70}</strong> à 70% · <strong>${t80}</strong> à 80% · <strong>${t90}</strong> à 90% · <strong>${t100}</strong> à 100%.</div>
+      `;
+    }
+
+    function renderTargets() {
+      const student = getStudentById(selectedStudentId);
+      if (!student) {
+        targetsTableBody.innerHTML = '<tr><td colspan="5"><div class="empty">Aucun élève sélectionné.</div></td></tr>';
+        return;
+      }
+      targetsTableBody.innerHTML = distances.map(distance => {
+        const t70 = formatCompact(computeTargetTimeSeconds(distance, student.vma, 70));
+        const t80 = formatCompact(computeTargetTimeSeconds(distance, student.vma, 80));
+        const t90 = formatCompact(computeTargetTimeSeconds(distance, student.vma, 90));
+        const t100 = formatCompact(computeTargetTimeSeconds(distance, student.vma, 100));
+        return `<tr><td>${distance} m</td><td>${t70}</td><td>${t80}</td><td>${t90}</td><td>${t100}</td></tr>`;
+      }).join('');
+    }
+
+    function renderObserverSelectors() {
+      if (!students.length) {
+        observerStudentSelect.innerHTML = '<option value="">Aucun élève</option>';
+        observerState.studentId = null;
+        return;
+      }
+      if (!observerState.studentId || !getStudentById(observerState.studentId)) {
+        observerState.studentId = students[0].id;
+      }
+      observerStudentSelect.innerHTML = students.map(student => `
+        <option value="${student.id}" ${student.id === observerState.studentId ? 'selected' : ''}>${escapeHtml(student.name)} — VMA ${student.vma.toFixed(1)}</option>
+      `).join('');
+    }
+
+    function renderObserver() {
+      const student = getStudentById(observerState.studentId);
+      checkpointGrid.innerHTML = distances.map(distance => {
+        const done = observerState.checkpoints.some(cp => cp.distance === distance);
+        return `<button class="checkpoint-btn ${done ? 'done' : ''}" onclick="captureCheckpoint(${distance})">${distance} m</button>`;
+      }).join('');
+
+      if (!student) {
+        observerSummary.textContent = 'Choisis un élève et démarre l\'observation.';
+        observerTableBody.innerHTML = '<tr><td colspan="5"><div class="empty">Aucun passage enregistré.</div></td></tr>';
+        return;
+      }
+      if (!observerState.checkpoints.length) {
+        observerSummary.textContent = `${student.name} est prêt. Référence actuelle : ${observerMode.value}% de VMA.`;
+        observerTableBody.innerHTML = '<tr><td colspan="5"><div class="empty">Aucun passage enregistré.</div></td></tr>';
+        return;
+      }
+      const summary = buildObservationSummary(student, observerState.checkpoints, observerMode.value);
+      observerSummary.innerHTML = `<strong>${summary.label}</strong><br>${summary.text}`;
+      observerTableBody.innerHTML = observerState.checkpoints.map(cp => `
+        <tr>
+          <td>${cp.distance} m</td>
+          <td>${formatClock(cp.actual)}</td>
+          <td>${formatClock(cp.target)}</td>
+          <td>${cp.delta >= 0 ? '+' : ''}${cp.delta.toFixed(1)} s</td>
+          <td class="status-${cp.status}">${cp.label}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderHistory() {
+      const allObs = students.flatMap(student =>
+        student.observations.map(obs => ({ studentName: student.name, vma: student.vma, ...obs }))
+      );
+      if (!allObs.length) {
+        historyTableBody.innerHTML = '<tr><td colspan="7"><div class="empty">Aucune observation enregistrée.</div></td></tr>';
+        return;
+      }
+      historyTableBody.innerHTML = allObs.map((obs, index) => {
+        const detailsId = `details-${index}`;
+        const checkpointsDetails = obs.checkpoints.map(cp => `
+          <div style="padding:6px 0; border-bottom:1px solid #e5e7eb;">
+            <strong>${cp.distance} m</strong> — réel : ${formatClock(cp.actual)} | cible : ${formatClock(cp.target)} | écart : ${cp.delta >= 0 ? '+' : ''}${cp.delta.toFixed(1)} s | <span class="status-${cp.status}">${cp.label}</span>
+          </div>
+        `).join('');
+        return `
+          <tr>
+            <td>${escapeHtml(obs.date)}</td>
+            <td>${escapeHtml(obs.studentName)}</td>
+            <td>${obs.vma.toFixed(1)} km/h</td>
+            <td>${obs.mode}% VMA</td>
+            <td>${obs.checkpoints.length}</td>
+            <td>${escapeHtml(obs.regularity)}</td>
+            <td>
+              ${escapeHtml(obs.summary)}<br>
+              <strong>Distance :</strong> ${obs.totalDistance || 0} m<br>
+              <strong>Temps total :</strong> ${formatClock(obs.totalTime || 0)}<br>
+              <button class="btn-secondary" style="margin-top:6px; padding:6px 10px; font-size:0.8rem;" onclick="toggleDetails('${detailsId}')">Voir le détail</button>
+              <div id="${detailsId}" style="display:none; margin-top:8px; background:#f8fafc; padding:8px; border-radius:10px;">${checkpointsDetails}</div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderStats() {
+      if (!students.length) {
+        avgVma.textContent = '--';
+        totalObservations.textContent = '0';
+        avgRegularity.textContent = '--';
+        return;
+      }
+      const vmaAverage = students.reduce((sum, student) => sum + student.vma, 0) / students.length;
+      avgVma.textContent = vmaAverage.toFixed(1);
+
+      const allObs = students.flatMap(student => student.observations);
+      totalObservations.textContent = allObs.length;
+
+      if (!allObs.length) { avgRegularity.textContent = '--'; return; }
+
+      const scoreMap = { 'Très régulière': 3, 'Assez régulière': 2, 'Irrégulière': 1, 'Aucune donnée': 0 };
+      const avgScore = allObs.reduce((sum, obs) => sum + (scoreMap[obs.regularity] || 0), 0) / allObs.length;
+      avgRegularity.textContent = avgScore >= 2.5 ? 'Très régulière' : avgScore >= 1.5 ? 'Assez régulière' : 'Irrégulière';
+    }
+
+    function resetAll() {
+      if (!confirm('Réinitialiser toutes les données ? Cette action est irréversible.')) return;
+      students.length = 0;
+      selectedStudentId = null;
+      localStorage.removeItem(STORAGE_KEY);
+      resetObserver(false);
+      render();
+    }
+
+    function loadDemo() {
+      students.length = 0;
+      resetObserver(false);
+
+      students.push(
+        { id: 's1', name: 'Lina Dupont', classe: '4e A', vma: 12.5, observations: [] },
+        { id: 's2', name: 'Noah Bernard', classe: '3e C', vma: 15.2, observations: [] },
+        { id: 's3', name: 'Emma Martin', classe: '5e B', vma: 11.4, observations: [] }
+      );
+
+      selectedStudentId = 's1';
+      observerState.studentId = 's1';
+      render();
+    }
+
+    // ===== PERSISTANCE LOCALSTORAGE =====
+
+    const STORAGE_KEY = 'eps_demifond_v1';
+
+    function saveToStorage() {
+      try {
+        const data = {
+          students: students,
+          selectedStudentId: selectedStudentId,
+          savedAt: new Date().toISOString()
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        updateSavePill(true, data.savedAt);
+      } catch (e) {
+        updateSavePill(false);
+      }
+    }
+
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.students && Array.isArray(data.students)) {
+          students.length = 0;
+          data.students.forEach(s => students.push(s));
+          selectedStudentId = data.selectedStudentId || (students[0] ? students[0].id : null);
+          observerState.studentId = selectedStudentId;
+          updateSavePill(true, data.savedAt);
+        }
+      } catch (e) { /* données corrompues, on ignore */ }
+    }
+
+    function updateSavePill(ok, isoDate) {
+      const pill = document.getElementById('savePill');
+      const lastSave = document.getElementById('lastSaveTime');
+      if (!ok) {
+        if (pill) { pill.style.background = '#fee2e2'; pill.style.color = '#991b1b'; pill.textContent = '⚠️ Sauvegarde impossible'; }
+        return;
+      }
+      if (pill) { pill.style.background = '#dcfce7'; pill.style.color = '#166534'; pill.textContent = '💾 Données sauvegardées'; }
+      if (lastSave && isoDate) {
+        const d = new Date(isoDate);
+        lastSave.textContent = d.toLocaleString('fr-FR');
+      }
+    }
+
+    function exportJson() {
+      const data = {
+        app: 'EPS Demi-fond – Suivi VMA',
+        exportedAt: new Date().toISOString(),
+        students: students
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.download = `eps-demifond-sauvegarde-${dateStr}.json`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+    }
+
+    function importJson(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!data.students || !Array.isArray(data.students)) {
+            alert('Fichier JSON invalide : aucun élève trouvé.');
+            return;
+          }
+          if (!confirm(`Importer ${data.students.length} élève(s) ? Les données actuelles seront remplacées.`)) return;
+          students.length = 0;
+          data.students.forEach(s => students.push(s));
+          selectedStudentId = students[0] ? students[0].id : null;
+          observerState.studentId = selectedStudentId;
+          resetObserver(false);
+          saveToStorage();
+          render();
+          renderExportPreview();
+          alert('✅ Importation réussie !');
+        } catch (err) {
+          alert('Erreur de lecture du fichier JSON. Vérifiez qu\'il s\'agit bien d\'une sauvegarde EPS Demi-fond.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    document.getElementById('exportJsonBtn').addEventListener('click', exportJson);
+    document.getElementById('importJsonBtn').addEventListener('click', () => document.getElementById('importJsonInput').click());
+    document.getElementById('importJsonInput').addEventListener('change', (e) => { importJson(e.target.files[0]); e.target.value = ''; });
+
+
+
+    function getRegClass(regularity) {
+      if (regularity === 'Très régulière') return 'reg-good';
+      if (regularity === 'Assez régulière') return 'reg-warn';
+      return 'reg-bad';
+    }
+
+    function renderExportPreview() {
+      const allObs = students.flatMap(s => s.observations.map(o => ({ ...o, studentName: s.name, vma: s.vma, classe: s.classe })));
+      const noData = document.getElementById('exportNoData');
+      const content = document.getElementById('exportPreviewContent');
+
+      if (!students.length && !allObs.length) {
+        noData.style.display = 'flex';
+        content.style.display = 'none';
+        return;
+      }
+
+      noData.style.display = 'none';
+      content.style.display = 'block';
+
+      const inclStats = document.getElementById('opt-stats').checked;
+      const inclHistory = document.getElementById('opt-history').checked;
+      const inclDetail = document.getElementById('opt-detail').checked;
+      const inclStudents = document.getElementById('opt-students').checked;
+
+      const now = new Date().toLocaleDateString('fr-FR', { day:'2-digit', month:'long', year:'numeric' });
+
+      let html = `
+        <div class="preview-header">
+          <div>
+            <p class="preview-title">EPS Demi-fond – Suivi VMA</p>
+            <p class="preview-subtitle">Rapport d'observations de régularité</p>
+          </div>
+          <div class="preview-meta">Généré le ${now}<br>${students.length} élève(s) · ${allObs.length} observation(s)</div>
+        </div>
+      `;
+
+      if (inclStats && students.length) {
+        const vmaAvg = (students.reduce((s, st) => s + st.vma, 0) / students.length).toFixed(1);
+        const scoreMap = { 'Très régulière': 3, 'Assez régulière': 2, 'Irrégulière': 1, 'Aucune donnée': 0 };
+        const avgScore = allObs.length ? allObs.reduce((s, o) => s + (scoreMap[o.regularity] || 0), 0) / allObs.length : 0;
+        const regLabel = avgScore >= 2.5 ? 'Très régulière' : avgScore >= 1.5 ? 'Assez régulière' : allObs.length ? 'Irrégulière' : '--';
+
+        html += `<p class="preview-section-title">Statistiques générales</p>
+        <div class="preview-stat-grid">
+          <div class="preview-stat-box"><div class="label">Élèves</div><div class="value">${students.length}</div></div>
+          <div class="preview-stat-box"><div class="label">VMA moyenne</div><div class="value">${vmaAvg} km/h</div></div>
+          <div class="preview-stat-box"><div class="label">Observations</div><div class="value">${allObs.length}</div></div>
+          <div class="preview-stat-box"><div class="label">Régularité moy.</div><div class="value" style="font-size:0.85rem">${regLabel}</div></div>
+        </div>`;
+      }
+
+      if (inclStudents && students.length) {
+        html += `<p class="preview-section-title">Liste des élèves</p>
+        <table class="preview-table">
+          <thead><tr><th>Nom / Prénom</th><th>Classe</th><th>VMA (km/h)</th><th>Observations</th><th>Dernière régularité</th></tr></thead>
+          <tbody>
+            ${students.map(s => {
+              const last = s.observations[0];
+              return `<tr>
+                <td>${escapeHtml(s.name)}</td>
+                <td>${escapeHtml(s.classe)}</td>
+                <td>${s.vma.toFixed(1)}</td>
+                <td>${s.observations.length}</td>
+                <td>${last ? `<span class="regularity-badge ${getRegClass(last.regularity)}">${last.regularity}</span>` : '<span style="color:#9ca3af">Aucune</span>'}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>`;
+      }
+
+      if (inclHistory && allObs.length) {
+        html += `<p class="preview-section-title">Historique des observations</p>
+        <table class="preview-table">
+          <thead><tr><th>Date</th><th>Élève</th><th>VMA</th><th>Référence</th><th>Passages</th><th>Dist. totale</th><th>Temps total</th><th>Régularité</th></tr></thead>
+          <tbody>
+            ${allObs.map(obs => `<tr>
+              <td>${escapeHtml(obs.date)}</td>
+              <td>${escapeHtml(obs.studentName)}</td>
+              <td>${obs.vma.toFixed(1)} km/h</td>
+              <td>${obs.mode}% VMA</td>
+              <td>${obs.checkpoints.length}</td>
+              <td>${obs.totalDistance || 0} m</td>
+              <td>${formatClock(obs.totalTime || 0)}</td>
+              <td><span class="regularity-badge ${getRegClass(obs.regularity)}">${escapeHtml(obs.regularity)}</span></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>`;
+      }
+
+      if (inclDetail && allObs.length) {
+        html += `<p class="preview-section-title">Détail des passages</p>`;
+        allObs.forEach(obs => {
+          html += `
+            <div style="margin-bottom:14px; padding:10px; border:1px solid #e5e7eb; border-radius:10px;">
+              <p style="margin:0 0 8px; font-weight:700;">${escapeHtml(obs.studentName)} — ${obs.date} — Référence : ${obs.mode}% VMA</p>
+              <table class="preview-table">
+                <thead><tr><th>Distance</th><th>Temps réel</th><th>Temps cible</th><th>Écart</th><th>Évaluation</th></tr></thead>
+                <tbody>
+                  ${obs.checkpoints.map(cp => `<tr>
+                    <td>${cp.distance} m</td>
+                    <td>${formatClock(cp.actual)}</td>
+                    <td>${formatClock(cp.target)}</td>
+                    <td style="color:${cp.delta > 0 ? '#dc2626' : cp.delta < -1 ? '#d97706' : '#16a34a'}">${cp.delta >= 0 ? '+' : ''}${cp.delta.toFixed(1)} s</td>
+                    <td>${cp.label}</td>
+                  </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        });
+      }
+
+      content.innerHTML = html;
+    }
+
+    // ===== PDF EXPORT =====
+
+    function exportToPdf() {
+      const allObs = students.flatMap(s => s.observations.map(o => ({ ...o, studentName: s.name, vma: s.vma, classe: s.classe })));
+
+      if (!students.length && !allObs.length) {
+        alert('Aucune donnée à exporter. Ajoutez des élèves et enregistrez des observations.');
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const orientation = document.querySelector('input[name="orientation"]:checked').value;
+      const doc = new jsPDF({ orientation, unit: 'mm', format: 'a4' });
+
+      const inclStats = document.getElementById('opt-stats').checked;
+      const inclHistory = document.getElementById('opt-history').checked;
+      const inclDetail = document.getElementById('opt-detail').checked;
+      const inclStudents = document.getElementById('opt-students').checked;
+
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      const margin = 14;
+      const contentW = pageW - margin * 2;
+      let y = margin;
+
+      const now = new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
+
+      // Couleurs
+      const blue = [37, 99, 235];
+      const darkBlue = [29, 78, 216];
+      const muted = [100, 116, 139];
+      const green = [22, 163, 74];
+      const orange = [217, 119, 6];
+      const red = [220, 38, 38];
+
+      // ---- En-tête ----
+      doc.setFillColor(...blue);
+      doc.rect(0, 0, pageW, 28, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(16);
+      doc.setFont('helvetica', 'bold');
+      doc.text('EPS Demi-fond – Suivi VMA', margin, 12);
+      doc.setFontSize(9);
+      doc.setFont('helvetica', 'normal');
+      doc.text('Rapport d\'observations de régularité', margin, 19);
+      doc.text(`Généré le ${now}  ·  ${students.length} élève(s)  ·  ${allObs.length} observation(s)`, pageW - margin, 19, { align: 'right' });
+      y = 36;
+
+      function checkPageBreak(neededH = 20) {
+        if (y + neededH > pageH - margin) {
+          doc.addPage();
+          y = margin;
+        }
+      }
+
+      function sectionTitle(title) {
+        checkPageBreak(14);
+        doc.setFillColor(...blue);
+        doc.rect(margin, y, 4, 8, 'F');
+        doc.setTextColor(...darkBlue);
+        doc.setFontSize(11);
+        doc.setFont('helvetica', 'bold');
+        doc.text(title, margin + 7, y + 6);
+        y += 12;
+      }
+
+      // ---- Stats générales ----
+      if (inclStats && students.length) {
+        sectionTitle('Statistiques générales');
+        const vmaAvg = (students.reduce((s, st) => s + st.vma, 0) / students.length).toFixed(1);
+        const scoreMap = { 'Très régulière': 3, 'Assez régulière': 2, 'Irrégulière': 1, 'Aucune donnée': 0 };
+        const avgScore = allObs.length ? allObs.reduce((s, o) => s + (scoreMap[o.regularity] || 0), 0) / allObs.length : 0;
+        const regLabel = avgScore >= 2.5 ? 'Très régulière' : avgScore >= 1.5 ? 'Assez régulière' : allObs.length ? 'Irrégulière' : '--';
+
+        const boxes = [
+          { label: 'Élèves', value: `${students.length}` },
+          { label: 'VMA moyenne', value: `${vmaAvg} km/h` },
+          { label: 'Observations', value: `${allObs.length}` },
+          { label: 'Régularité moy.', value: regLabel },
+        ];
+
+        const boxW = (contentW - 9) / 4;
+        boxes.forEach((box, i) => {
+          const bx = margin + i * (boxW + 3);
+          doc.setFillColor(248, 251, 255);
+          doc.setDrawColor(215, 226, 240);
+          doc.roundedRect(bx, y, boxW, 18, 2, 2, 'FD');
+          doc.setTextColor(...muted);
+          doc.setFontSize(8);
+          doc.setFont('helvetica', 'normal');
+          doc.text(box.label, bx + boxW / 2, y + 6, { align: 'center' });
+          doc.setTextColor(...darkBlue);
+          doc.setFontSize(11);
+          doc.setFont('helvetica', 'bold');
+          doc.text(box.value, bx + boxW / 2, y + 14, { align: 'center' });
+        });
+        y += 24;
+      }
+
+      // ---- Liste des élèves ----
+      if (inclStudents && students.length) {
+        sectionTitle('Liste des élèves');
+        doc.autoTable({
+          startY: y,
+          margin: { left: margin, right: margin },
+          head: [['Nom / Prénom', 'Classe', 'VMA (km/h)', 'Observations', 'Dernière régularité']],
+          body: students.map(s => {
+            const last = s.observations[0];
+            return [
+              s.name,
+              s.classe,
+              s.vma.toFixed(1),
+              `${s.observations.length}`,
+              last ? last.regularity : 'Aucune'
+            ];
+          }),
+          headStyles: { fillColor: blue, fontSize: 8, fontStyle: 'bold', textColor: 255 },
+          bodyStyles: { fontSize: 8, textColor: [19, 32, 51] },
+          alternateRowStyles: { fillColor: [248, 251, 255] },
+          styles: { cellPadding: 3, lineColor: [215, 226, 240], lineWidth: 0.2 },
+          columnStyles: { 4: { fontStyle: 'bold' } }
+        });
+        y = doc.lastAutoTable.finalY + 8;
+      }
+
+      // ---- Historique ----
+      if (inclHistory && allObs.length) {
+        sectionTitle('Historique des observations');
+        doc.autoTable({
+          startY: y,
+          margin: { left: margin, right: margin },
+          head: [['Date', 'Élève', 'VMA', 'Référence', 'Passages', 'Dist.', 'Temps', 'Régularité']],
+          body: allObs.map(obs => [
+            obs.date,
+            obs.studentName,
+            `${obs.vma.toFixed(1)} km/h`,
+            `${obs.mode}% VMA`,
+            `${obs.checkpoints.length}`,
+            `${obs.totalDistance || 0} m`,
+            formatClock(obs.totalTime || 0),
+            obs.regularity
+          ]),
+          headStyles: { fillColor: blue, fontSize: 7.5, fontStyle: 'bold', textColor: 255 },
+          bodyStyles: { fontSize: 7.5, textColor: [19, 32, 51] },
+          alternateRowStyles: { fillColor: [248, 251, 255] },
+          styles: { cellPadding: 2.5, lineColor: [215, 226, 240], lineWidth: 0.2 },
+          didParseCell: (data) => {
+            if (data.column.index === 7 && data.section === 'body') {
+              const val = data.cell.raw;
+              if (val === 'Très régulière') data.cell.styles.textColor = green;
+              else if (val === 'Assez régulière') data.cell.styles.textColor = orange;
+              else if (val === 'Irrégulière') data.cell.styles.textColor = red;
+            }
+          }
+        });
+        y = doc.lastAutoTable.finalY + 8;
+      }
+
+      // ---- Détail des passages ----
+      if (inclDetail && allObs.length) {
+        sectionTitle('Détail des passages');
+
+        allObs.forEach(obs => {
+          checkPageBreak(30);
+
+          doc.setFillColor(239, 246, 255);
+          doc.setDrawColor(191, 219, 254);
+          doc.roundedRect(margin, y, contentW, 9, 2, 2, 'FD');
+          doc.setTextColor(...darkBlue);
+          doc.setFontSize(8.5);
+          doc.setFont('helvetica', 'bold');
+          doc.text(`${obs.studentName}`, margin + 3, y + 6);
+          doc.setFont('helvetica', 'normal');
+          doc.setTextColor(...muted);
+          doc.text(`${obs.date}  ·  Référence : ${obs.mode}% VMA  ·  ${obs.checkpoints.length} passage(s)  ·  Distance : ${obs.totalDistance || 0} m`, margin + 3 + doc.getTextWidth(obs.studentName) + 4, y + 6);
+          y += 12;
+
+          if (!obs.checkpoints.length) {
+            doc.setTextColor(...muted);
+            doc.setFontSize(8);
+            doc.text('Aucun passage enregistré.', margin + 3, y + 5);
+            y += 10;
+            return;
+          }
+
+          doc.autoTable({
+            startY: y,
+            margin: { left: margin, right: margin },
+            head: [['Distance', 'Temps réel', 'Temps cible', 'Écart', 'Évaluation']],
+            body: obs.checkpoints.map(cp => [
+              `${cp.distance} m`,
+              formatClock(cp.actual),
+              formatClock(cp.target),
+              `${cp.delta >= 0 ? '+' : ''}${cp.delta.toFixed(1)} s`,
+              cp.label
+            ]),
+            headStyles: { fillColor: [241, 245, 249], fontSize: 7.5, fontStyle: 'bold', textColor: [...muted] },
+            bodyStyles: { fontSize: 7.5, textColor: [19, 32, 51] },
+            alternateRowStyles: { fillColor: [248, 251, 255] },
+            styles: { cellPadding: 2, lineColor: [215, 226, 240], lineWidth: 0.2 },
+            didParseCell: (data) => {
+              if (data.section === 'body') {
+                const cp = obs.checkpoints[data.row.index];
+                if (!cp) return;
+                if (data.column.index === 3 || data.column.index === 4) {
+                  if (cp.status === 'good') data.cell.styles.textColor = green;
+                  else if (cp.status === 'warn') data.cell.styles.textColor = orange;
+                  else data.cell.styles.textColor = red;
+                }
+              }
+            }
+          });
+          y = doc.lastAutoTable.finalY + 10;
+        });
+      }
+
+      // Numéros de page
+      const pageCount = doc.internal.getNumberOfPages();
+      for (let i = 1; i <= pageCount; i++) {
+        doc.setPage(i);
+        doc.setFontSize(7.5);
+        doc.setTextColor(...muted);
+        doc.text(`EPS Demi-fond – Suivi VMA`, margin, pageH - 6);
+        doc.text(`Page ${i} / ${pageCount}`, pageW - margin, pageH - 6, { align: 'right' });
+      }
+
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const blob = doc.output('blob');
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `eps-demifond-${dateStr}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+    }
+
+    function toggleDetails(id) {
+      const element = document.getElementById(id);
+      if (!element) return;
+      element.style.display = element.style.display === 'none' ? 'block' : 'none';
+    }
+    window.toggleDetails = toggleDetails;
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    loadFromStorage();
+    render();
+  </script>
+</body>
+</html>
